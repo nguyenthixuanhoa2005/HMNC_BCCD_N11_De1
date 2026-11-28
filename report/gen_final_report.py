@@ -237,16 +237,18 @@ def main():
 
     add_h2(doc, '1.1. Bối cảnh nghiệp vụ, phát biểu bài toán và chỉ số đánh giá (B1.1)')
     add_p(doc,
-        'Trong thanh toán thẻ tín dụng, tổ chức phát hành thẻ và bộ phận kiểm soát gian lận cần chấm điểm rủi ro p(y=1|x) '
-        'cho mỗi giao dịch gần như tức thời. Do nhân lực xác minh thủ công chỉ đủ kiểm tra một tỉ lệ rất nhỏ (top 0,1%–1% '
-        'giao dịch rủi ro nhất), hệ thống phải xếp hạng chính xác các giao dịch gian lận lên đầu danh sách.')
+        'Trong hệ thống thanh toán thẻ tín dụng, luồng xử lý diễn ra qua các bên liên quan: chủ thẻ quẹt thẻ tại đơn vị chấp nhận thẻ '
+        '→ yêu cầu ủy quyền gửi về ngân hàng phát hành → mô hình học máy chấm điểm rủi ro p(y=1|x) gần như tức thời → hệ thống ra quyết định '
+        '(chấp nhận, từ chối, hoặc đẩy vào hàng đợi xác minh) → bộ phận kiểm soát gian lận xử lý top-K giao dịch điểm cao nhất → phản hồi xác nhận '
+        'từ chủ thẻ quay lại làm nhãn huấn luyện. Do nhân lực kiểm soát hữu hạn (chỉ đủ xác minh khoảng 0,1%–1% giao dịch), bài toán thực chất là '
+        'bài toán xếp hạng rủi ro dưới điều kiện mất cân bằng cực mạnh.')
     add_p(doc,
-        'Chi phí sai lầm không đối xứng mạnh: bỏ sót một giao dịch gian lận (False Negative – FN) làm mất khoản tiền xấp xỉ '
-        'giá trị Amount của giao dịch đó (ví dụ giao dịch gian lận 1.096,99 EUR ở tập kiểm tra); ngược lại, cảnh báo nhầm một '
-        'giao dịch hợp lệ (False Positive – FP) chỉ tốn chi phí xác minh cố định c (c ∈ {2; 5; 10} EUR) và gây phiền nhẹ cho chủ thẻ. '
+        'Chi phí sai lầm không đối xứng mạnh: bỏ sót một giao dịch gian lận (False Negative – FN) làm ngân hàng mất khoản tiền xấp xỉ '
+        'giá trị Amount của giao dịch đó (ví dụ trong tập kiểm tra có giao dịch gian lận bị bỏ sót trị giá 1.096,99 EUR); ngược lại, cảnh báo nhầm '
+        'một giao dịch hợp lệ (False Positive – FP) chỉ tốn chi phí xác minh cố định c (c ∈ {2; 5; 10} EUR) và gây phiền nhẹ cho chủ thẻ. '
         'Vì tập dữ liệu gốc chỉ có 492/284.807 = 0,1727% gian lận, một mô hình tầm thường luôn đoán "hợp lệ" đã đạt accuracy '
-        'xấp xỉ 99,83% (1 − 492/284.807). Do đó, nhóm không dùng accuracy mà chọn Average Precision (AP) làm chỉ số chính, '
-        'kèm các chỉ số phụ ROC-AUC, Precision/Recall tại top 0,1%–1% và tổng chi phí nghiệp vụ.')
+        'xấp xỉ 99,83% (1 − 492/284.807) nhưng bỏ sót 100% gian lận. Do đó, nhóm không dùng accuracy mà chọn Average Precision (AP) làm chỉ số chính, '
+        'kèm các chỉ số phụ ROC-AUC, Precision/Recall tại top 0,1%, 0,5%, 1% và tổng chi phí nghiệp vụ.')
 
     add_h2(doc, '1.2. Nguồn dữ liệu và từ điển biến (B1.2)')
     add_p(doc,
@@ -292,25 +294,38 @@ def main():
 
     add_h2(doc, '2.1. Tối ưu Gradient Descent (B2.1)')
     add_p(doc,
-        'Gradient Descent (GD) tìm cực tiểu hàm mất mát khả vi J(w̃) bằng bước cập nhật lặp ngược hướng gradient [2, tr. 158–173; 3, ch. 9]. '
-        'Batch GD tính gradient trên toàn bộ N mẫu nên ổn định nhưng tốn chi phí mỗi bước; Stochastic GD (SGD) cập nhật trên từng mẫu nên nhanh '
-        'nhưng nhiễu; Mini-batch GD cân bằng hai thái cực với kích thước lô B. Momentum tích lũy vận tốc v ← γv + η∇J(w̃), w̃ ← w̃ − v giúp '
-        'giảm dao động theo phương độ cong lớn và tăng tốc qua vùng bằng phẳng. Số điều kiện κ của ma trận Hessian quyết định tốc độ hội tụ: '
-        'chuẩn hóa z-score giúp thu hẹp κ và cho phép dùng tốc độ học η lớn hơn [3, ch. 9].')
+        'Gradient Descent (GD) tìm cực tiểu hàm mất mát khả vi J(w̃) bằng bước cập nhật lặp ngược hướng gradient [2, tr. 158–173; 3, ch. 9]: '
+        'w̃^(t+1) = w̃^(t) − η∇J(w̃^(t)). Batch GD tính gradient trên toàn bộ N mẫu nên đường đi mượt và ổn định nhưng tốn chi phí mỗi bước; '
+        'Stochastic GD (SGD) cập nhật trên từng mẫu đơn lẻ nên nhanh nhưng dao động mạnh; Mini-batch GD cân bằng hai thái cực với kích thước lô B.')
+    add_formula(doc, 'v^(t+1) = γ·v^(t) + η·∇J(w̃^(t)),    w̃^(t+1) = w̃^(t) − v^(t+1)')
+    add_p(doc,
+        'Momentum tích lũy vận tốc v với hệ số suy giảm γ ∈ [0, 1) giúp giảm dao động theo phương độ cong lớn và tăng tốc qua vùng bằng phẳng. '
+        'Thuật toán Adam kết hợp ước lượng mô-men bậc nhất (trung bình gradient) và bậc hai (phương sai gradient) để tự điều chỉnh tốc độ học '
+        'cho từng tham số. Theo lý thuyết tối ưu lồi [3, ch. 9], số điều kiện κ = λ_max / λ_min của ma trận Hessian quyết định tốc độ hội tụ: '
+        'khi thang đo giữa các biến chênh lệch lớn, κ rất cao khiến GD dao động hoặc phải dùng η cực nhỏ; chuẩn hóa z-score thu hẹp κ đáng kể.')
 
     add_h2(doc, '2.2. Thuật toán học Perceptron: PLA và Pocket (B2.1)')
     add_p(doc,
-        'Perceptron phân lớp nhị phân với nhãn y ∈ {−1, +1} qua hàm g(x̃) = sign(w̃ᵀx̃) [2, tr. 175–183]. Với hàm tiêu chuẩn Perceptron J_P(w̃) '
-        'chỉ cộng tổng khoảng cách của các điểm bị phân loại sai (y_i·(w̃ᵀx̃_i) ≤ 0), thuật toán PLA cập nhật w̃ ← w̃ + y_i·x̃_i. Khi dữ liệu '
-        'tuyến tính khả tách, PLA hội tụ sau hữu hạn bước; ngược lại khi có chồng lấn, PLA không hội tụ nên thuật toán Pocket lưu lại trọng số '
-        'tốt nhất (ít lỗi nhất) qua các lần lặp.')
+        'Perceptron phân lớp nhị phân với nhãn y ∈ {−1, +1} qua hàm g(x̃) = sign(w̃ᵀx̃) [2, tr. 175–183], trong đó mẫu có y_i·(w̃ᵀx̃_i) ≤ 0 bị coi là sai '
+        '(kể cả khi nằm đúng trên siêu phẳng w̃ᵀx̃_i = 0). Hàm tiêu chuẩn Perceptron J_P(w̃) = ∑_{i ∈ M} (−y_i·w̃ᵀx̃_i) chỉ cộng tổng khoảng cách của '
+        'tập mẫu sai M, hoàn toàn không phạt các điểm đã phân loại đúng dù nằm sát biên.')
+    add_formula(doc, 'Cập nhật PLA:  w̃^(t+1) = w̃^(t) + y_i · x̃_i   (với y_i · (w̃^(t)ᵀ x̃_i) ≤ 0)')
+    add_p(doc,
+        'Khi dữ liệu tuyến tính khả tách, định lý hội tụ Perceptron bảo đảm PLA dừng sau hữu hạn bước; ngược lại khi dữ liệu có nhiễu hoặc chồng lấn, '
+        'PLA dao động vô hạn và dễ bị lớp đa số chi phối. Thuật toán Pocket khắc phục bằng cách luôn giữ lại bộ trọng số w̃_best đạt số lỗi nhỏ nhất '
+        'trên tập huấn luyện qua các lần cập nhật.')
 
     add_h2(doc, '2.3. Mạng neural nhiều lớp (MLP) và lan truyền ngược (B2.1)')
     add_p(doc,
-        'MLP gồm nhiều tầng biến đổi tuyến tính kết hợp hàm kích hoạt phi tuyến (ReLU, tanh, sigmoid) để biểu diễn biên quyết định phức tạp '
-        '[1, tr. 115–146; 2, tr. 214–232]. Quá trình lan truyền ngược (Backpropagation) truyền sai số δ^(L) từ tầng ra về các tầng ẩn theo quy tắc '
-        'dây chuyền (BP1–BP4). Với tầng ẩn nhiều lớp, khởi tạo bằng hằng số 0 gây ra hiện tượng đối xứng (mọi nơ-ron học giống hệt nhau), trong khi '
-        'hàm sigmoid dễ bị bão hòa dẫn đến triệt tiêu gradient; khởi tạo Xavier (cho tanh/sigmoid) và He (cho ReLU) giúp giữ phương sai kích hoạt ổn định.')
+        'MLP gồm nhiều tầng biến đổi tuyến tính Z^(l) = A^(l−1)W^(l) + b^(l) kết hợp hàm kích hoạt phi tuyến A^(l) = σ_l(Z^(l)) (ReLU, tanh, sigmoid) '
+        'để biểu diễn biên quyết định phi tuyến phức tạp mà mô hình tuyến tính không tách được (như bài toán XOR) [1, tr. 115–146; 2, tr. 214–232]. '
+        'Thuật toán lan truyền ngược (Backpropagation) tính gradient chính xác dựa trên 4 phương trình cơ bản theo sai số δ^(l) = ∂J/∂Z^(l):')
+    add_formula(doc, 'BP1: δ^(L) = (wc ⊙ (A^(L) − y)) / N;    BP2: δ^(l−1) = (δ^(l) W^(l)ᵀ) ⊙ σ\'(Z^(l−1))')
+    add_formula(doc, 'BP3: ∂J/∂W^(l) = A^(l−1)ᵀ δ^(l) + λW^(l);    BP4: ∂J/∂b^(l) = ∑ δ^(l)')
+    add_p(doc,
+        'Với mạng nhiều tầng, khởi tạo toàn bộ trọng số bằng 0 hoặc hằng số gây ra hiện tượng đối xứng (symmetry breaking failure): mọi nơ-ron trong cùng '
+        'tầng nhận gradient hệt nhau và không thể học các đặc trưng khác nhau. Ngoài ra, hàm sigmoid có đạo hàm tối đa 0,25 nên dễ bị bão hòa và triệt tiêu '
+        'gradient ở các tầng sâu; khởi tạo Xavier (σ² = 1/n_in) cho tanh/sigmoid và khởi tạo He (σ² = 2/n_in) cho ReLU giúp ổn định phương sai lan truyền.')
 
     add_h2(doc, '2.4. Xây dựng đặc trưng, giảm chiều PCA và LDA (B2.1)')
     add_p(doc,
@@ -406,8 +421,16 @@ def main():
                 col_widths=[1.6, 2.2, 2.2, 2.0, 3.4, 2.5, 2.5])
     add_p(doc,
         'Nhận xét: Trước chuẩn hóa z-score, chênh lệch thang đo giữa Amount (đến 25.691) và V1–V28 làm số điều kiện κ_raw = 1,27×10⁶, '
-        'gây mất ổn định số học. Chuẩn hóa z-score đưa κ xuống còn 582,10 (giảm hơn 2.100 lần). Với η = 10⁻³ hội tụ chậm, η = 10⁻² đạt cân bằng '
-        'tốt nhất (AP_val = 0,7713), còn η = 1,0 vượt quá giới hạn bước 2/L khiến hàm mất mát dao động mạnh.')
+        'gây mất ổn định số học (ngay cả ở η=10⁻⁴ hàm mất mát vẫn cao tới 1,2850 và AP_val chỉ đạt 0,4139). Chuẩn hóa z-score đưa κ xuống còn 582,10 '
+        '(giảm hơn 2.100 lần). Khi đã chuẩn hóa, η = 10⁻³ hội tụ chậm (loss 0,8474 sau 100 bước), η = 10⁻² đạt cân bằng tối ưu (AP_val = 0,7713), '
+        'còn η = 1,0 vượt quá giới hạn bước 2/L khiến hàm mất mát dao động mạnh.')
+    add_code_snippet(doc, 'Đoạn mã 4.0: Tính gradient BCE có trọng số lớp + L2 không phạt bias (src/optim_linear.py):',
+"""def bce_weighted_grad(w, X_tilde, y, lam, class_weight):
+    yhat = np.clip(sigmoid(X_tilde @ w), 1e-15, 1 - 1e-15)
+    sample_w = np.where(y == 1, class_weight[1], class_weight[0])
+    grad = (X_tilde.T @ (sample_w * (yhat - y))) / len(y)
+    reg = lam * w.copy(); reg[-1] = 0.0  # không phạt bias
+    return grad + reg""")
 
     add_h2(doc, '4.3. Perceptron (PLA, Pocket), khả tách LP và vùng quyết định 2D (B4.1–B4.4)')
     add_p(doc,
@@ -450,8 +473,10 @@ for l in range(L, 0, -1):
     df_to_table(doc, b54_df, 'Bảng 5.3: So sánh bộ tối ưu tự cài và đối chứng sklearn MLPClassifier trên val (nguồn: src/mlp.py).',
                 col_widths=[5.4, 2.0, 2.8, 3.2, 3.0])
     add_p(doc,
-        'Nhận xét B5.4–B5.5: Adam tự cài hội tụ nhanh nhất (dừng sớm ở epoch 12, AP_val = 0,7599) so với Momentum (epoch 19, AP=0,7576) và SGD '
-        '(epoch 25, AP=0,7423). Chênh lệch nhỏ giữa MLP tự cài (0,7599) và sklearn MLPClassifier (0,7528) là do bản tự cài có trọng số lớp cân bằng và mini-batch phân tầng.')
+        'Nhận xét B5.4–B5.5: Trên Hình 5.1, đường Adam Train Loss giảm đều từ ~0,25 xuống 0,0321 và đường Val Loss chạm đáy sớm tại epoch 12 '
+        'trước khi dừng sớm (Early Stopping, patience=6), không xảy ra quá khớp nghiêm trọng nhờ L2 (λ=10⁻⁴) và dừng sớm trên val. '
+        'Adam tự cài hội tụ nhanh gấp đôi SGD (12 epoch so với 25 epoch, AP_val = 0,7599 vs 0,7423). Chênh lệch nhỏ giữa MLP tự cài (0,7599) '
+        'và sklearn MLPClassifier (0,7528) là do bản tự cài sử dụng trọng số lớp cân bằng và mini-batch phân tầng giúp mỗi lô luôn có mẫu gian lận.')
 
     # ── CHƯƠNG 6: ĐÁNH GIÁ TỔNG HỢP VÀ YÊU CẦU RIÊNG R1–R4 (B8, B9) ───────────
     add_h1(doc, 'CHƯƠNG 6. ĐÁNH GIÁ TỔNG HỢP VÀ YÊU CẦU RIÊNG R1–R4')
