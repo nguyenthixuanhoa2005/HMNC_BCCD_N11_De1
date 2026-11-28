@@ -1,0 +1,31 @@
+# ============================================================
+# .gitignore – HMNC_BCCD_N11_De1 (Nhóm 11 | SEED = 2037)
+# ============================================================
+
+# ── Môi trường ảo & biến môi trường ──────────────────────
+.venv/
+venv/
+env/
+.env
+*.env.local
+
+# ── Python cache & build ─────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.ipynb_checkpoints/
+
+# ── Dữ liệu thô & tập đã chia (dung lượng lớn; tải qua download_data.py) ──
+data/*.csv
+data/*.zip
+data/*.parquet
+data/processed/
+outputs/
+
+# ── Tệp hệ thống & IDE ───────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
