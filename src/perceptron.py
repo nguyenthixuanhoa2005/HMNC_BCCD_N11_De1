@@ -153,14 +153,14 @@ class Pocket:
         for epoch in range(self.max_iter):
             order = rng.permutation(n) if self.shuffle else np.arange(n)
 
-            # Lấy ngẫu nhiên 1 điểm sai để cập nhật
-            misclassified = [i for i in order if y_pm1[i] * (self.w_ @ X_tilde[i]) <= 0]
-
-            if not misclassified:
+            # Tìm điểm phân loại sai (vector hóa)
+            margins = y_pm1 * (X_tilde @ self.w_)
+            mis_mask = margins[order] <= 0
+            if not np.any(mis_mask):
                 log.info(f"[Pocket] Hội tụ tại epoch {epoch+1}.")
                 break
 
-            i = misclassified[0]            # điểm sai đầu tiên theo thứ tự
+            i = int(order[np.argmax(mis_mask)])   # điểm sai đầu tiên theo thứ tự
             self.w_ = self.w_ + y_pm1[i] * X_tilde[i]
 
             # Cập nhật Pocket nếu tốt hơn
