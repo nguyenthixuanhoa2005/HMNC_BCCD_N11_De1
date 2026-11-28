@@ -1,0 +1,7 @@
+Cau_hinh,Kien_truc,Kich_hoat,Khoi_tao,Epoch_dung,AP_val
+1 tầng ẩn [32] ReLU He,34-32-1,relu,he,20,0.7449
+"2 tầng ẩn [64, 32] ReLU He",34-64-32-1,relu,he,10,0.7599
+"3 tầng ẩn [128, 64, 32] ReLU He",34-128-64-32-1,relu,he,9,0.7611
+"2 tầng ẩn [64, 32] Tanh Xavier",34-64-32-1,tanh,xavier,10,0.7539
+"2 tầng ẩn [64, 32] Sigmoid Xavier",34-64-32-1,sigmoid,xavier,9,0.7728
+"2 tầng ẩn [64, 32] ReLU Zeros (đối xứng)",34-64-32-1,relu,zeros,7,0.001

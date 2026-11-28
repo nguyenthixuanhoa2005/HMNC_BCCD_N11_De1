@@ -1,0 +1,4 @@
+Phuong_phap,So_cap_nhat_dat_0.25,Loss_cuoi,AP_val
+Mini-batch GD,>120,0.3867,0.5731
+"Momentum (γ=0,9)",>120,0.3661,0.6261
+Adam (tự cài),>120,0.3073,0.7253

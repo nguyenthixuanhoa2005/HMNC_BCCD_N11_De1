@@ -1,0 +1,5 @@
+Phuong_phap,AP_val,Brier_score_val
+BCE trọng số lớp,0.765,0.036633
+"Undersampling (β=0.05, chưa hiệu chỉnh)",0.728,0.001962
+"Undersampling (β=0.05, đã hiệu chỉnh [4])",0.728,0.000567
+Oversampling lớp gian lận (×20),0.7285,0.00141

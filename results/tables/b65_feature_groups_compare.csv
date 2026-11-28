@@ -1,0 +1,5 @@
+Nhom_dac_trung,So_chieu,AP_Logistic_val,AP_MLP_val
+(i) Đặc trưng gốc (29),29,0.7727,0.7463
+(ii) Gốc + mới (34),34,0.765,0.7186
+(iii) PCA k=26,26,0.7624,0.7335
+(iv) Chọn đặc trưng (Fisher-15),15,0.6578,0.7109

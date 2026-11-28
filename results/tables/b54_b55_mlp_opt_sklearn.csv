@@ -1,0 +1,5 @@
+Bo_toi_uu,lr,Epoch_dung,Loss_cuoi_train,AP_val
+Mini-batch SGD,0.01,25,0.0565,0.7423
+Momentum (gamma=0.9),0.01,19,0.0244,0.7576
+Adam (tu cai),0.001,12,0.0321,0.7599
+sklearn MLPClassifier (đối chứng),0.001,24,0.0016,0.7528
