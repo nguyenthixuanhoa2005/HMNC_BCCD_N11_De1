@@ -276,13 +276,56 @@ def main():
         ['20–25/12', 'Khối B8–B10 & Thưởng: Chạy R1–R4, Bootstrap CI trên test (1 lần), Adam/Nesterov, McNemar/DeLong; hoàn thiện báo cáo 25–35 tr.', 'Cả nhóm'],
         ['26–30/12', 'Hoàn thiện slide ≤15 trang, kiểm tra chéo mã nguồn qua run_all.py --seed 2037 và ôn tập vấn đáp.', 'Cả nhóm'],
     ]
-    add_p(doc, 'Bảng 3: Kế hoạch Giai đoạn 2 và phân công thực hiện (Khai báo AI: nhóm dùng AI hỗ trợ rà soát cấu trúc và kiểm lỗi cú pháp).',
+    add_p(doc, 'Bảng 3: Kế hoạch Giai đoạn 2 đến 30/12/2026.',
           bold=True, size=9.0, space_after=1.5)
     add_styled_table(
         doc,
         ['Thời gian', 'Đầu việc chính theo đề bài BCCD 004295', 'Phụ trách'],
         plan_rows,
         col_widths=[2.3, 12.1, 3.0]
+    )
+
+    # ── PHỤ LỤC (B, C, D) ─────────────────────────────────────────────────────
+    add_heading_1(doc, 'Phụ lục B. Bảng phân công và tỉ lệ đóng góp (Giai đoạn 1)')
+    assign_rows = [
+        ['1', '[Họ tên 1]', '[MSSV 1]', 'B1: Tải dữ liệu, EDA, chia tập (src/data_prep.py, Mục 1–2)', '25%', ''],
+        ['2', '[Họ tên 2]', '[MSSV 2]', 'B3: Tự cài GD/SGD/Mini-batch/Momentum (src/optim_linear.py)', '25%', ''],
+        ['3', '[Họ tên 3]', '[MSSV 3]', 'B4: Tự cài PLA, Pocket, LP (src/perceptron.py)', '25%', ''],
+        ['4', '[Họ tên 4]', '[MSSV 4]', 'Thực nghiệm ban đầu, tổng hợp báo cáo (src/phase1_experiments.py)', '25%', ''],
+        ['', 'Tổng', '', '', '100%', ''],
+    ]
+    add_styled_table(
+        doc,
+        ['STT', 'Họ và tên', 'Mã SV', 'Nhiệm vụ chính (mục báo cáo, tệp mã)', 'Đóng góp', 'Ký tên'],
+        assign_rows,
+        col_widths=[1.0, 3.0, 2.2, 7.6, 1.8, 1.8]
+    )
+
+    add_heading_1(doc, 'Phụ lục C. Khai báo sử dụng công cụ AI')
+    ai_rows = [
+        ['1', 'Antigravity (Claude / Gemini)', 'Gợi ý cấu trúc thư mục, rà soát cú pháp, hỗ trợ tạo khung biểu đồ & định dạng Word', 'Tổ chức repo, report/gen_report.py, rà soát lỗi np.trapezoid', 'Tổ chức mã theo Phụ lục 2, kiểm tra đối chiếu yêu cầu đề bài', 'Cả nhóm'],
+    ]
+    add_styled_table(
+        doc,
+        ['STT', 'Công cụ', 'Mục đích sử dụng', 'Phần báo cáo / tệp mã liên quan', 'Nội dung yêu cầu chính', 'Người dùng'],
+        ai_rows,
+        col_widths=[0.9, 2.8, 4.2, 3.8, 3.9, 1.8]
+    )
+    add_p(doc, 'Nhóm cam kết nội dung khai báo trên là trung thực; mọi thành viên hiểu và giải thích được toàn bộ báo cáo và mã nguồn nộp kèm.',
+          italic=True, size=8.8, space_after=3.0)
+
+    add_heading_1(doc, 'Phụ lục D. Bảng truy vết số liệu, hình và bảng')
+    trace_rows = [
+        ['Hình 1–4, Hình 5', 'src/data_prep.py → run_eda()', 'results/figures/fig1..fig5.png'],
+        ['Bảng 1 (chia tập)', 'src/data_prep.py → split_by_time()', 'results/tables/split_summary.csv'],
+        ['Bảng 2 & Hình 6', 'src/phase1_experiments.py → main()', 'results/tables/phase1_experiments.csv; fig6_phase1_gd_loss.png'],
+        ['SHA-256 & kích thước', 'data/download_data.py → main()', '76274b69...551a89 (143,84 MB)'],
+    ]
+    add_styled_table(
+        doc,
+        ['Mục trong báo cáo', 'Tệp / Hàm sinh kết quả', 'Tệp kết quả / Giá trị đối chiếu'],
+        trace_rows,
+        col_widths=[4.2, 6.6, 6.6]
     )
 
     doc.save(OUT_DOCX)
