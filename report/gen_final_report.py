@@ -390,6 +390,15 @@ def main():
     df_to_table(doc, b64_df, 'Bảng 3.3b: Danh sách đặc trưng được giữ lại theo 2 họ Lọc (Fisher) và Nhúng (L1) (nguồn: src/features.py).',
                 col_widths=[3.6, 2.4, 10.4])
     add_figure(doc, 'fig_b64_lda_projection.png', 'Hình 3.3: Phân phối chiếu Fisher LDA 1 chiều trên val (B6.4). Nguồn: src/features.py.')
+    add_code_snippet(doc, 'Đoạn mã 3.2: Trích cài đặt Fisher LDA hai lớp tự viết (src/features.py):',
+"""class MyLDA:
+    def fit(self, X, y):
+        X0, X1 = X[y == 0], X[y == 1]
+        self.m0_, self.m1_ = X0.mean(axis=0), X1.mean(axis=0)
+        SW = (X0 - self.m0_).T @ (X0 - self.m0_) + (X1 - self.m1_).T @ (X1 - self.m1_)
+        SW += self.reg * np.eye(X.shape[1])
+        w = np.linalg.solve(SW, self.m1_ - self.m0_)
+        self.w_ = w / (np.linalg.norm(w) + 1e-12)""")
 
     add_h2(doc, '3.4. So sánh 4 nhóm đặc trưng và hiện tượng Hughes (B6.5)')
     df_to_table(doc, b65_df, 'Bảng 3.4: So sánh 4 nhóm đặc trưng trên cùng tập val (TB ± SD Bootstrap) (nguồn: src/features.py).',
@@ -460,6 +469,15 @@ for l in range(L, 0, -1):
     add_p(doc,
         'Giải thích Hình 4.4: Pocket và Logistic chỉ tạo được siêu phẳng tuyến tính (khác nhau ở chỗ J_P không phạt các điểm đúng sát biên), '
         'nên không bao bọc được các cụm gian lận phân bố phi tuyến (tương tự bài toán XOR), trong khi MLP 2-16-8-1 uốn cong vùng quyết định bám sát dữ liệu.')
+    add_code_snippet(doc, 'Đoạn mã 4.2: Vòng lặp cập nhật PLA chuẩn quy ước w̃₀=0, y·g ≤ 0 (src/perceptron.py):',
+"""self.w_ = np.zeros(d, dtype=np.float64)
+for epoch in range(self.max_iter):
+    order = rng.permutation(n) if self.shuffle else np.arange(n)
+    n_err = 0
+    for i in order:
+        if y_pm1[i] * (self.w_ @ X_tilde[i]) <= 0:
+            self.w_ += y_pm1[i] * X_tilde[i]
+            n_err += 1""")
 
     # ── CHƯƠNG 5: MẠNG NEURAL NHIỀU LỚP (B5) ──────────────────────────────────
     add_h1(doc, 'CHƯƠNG 5. MẠNG NEURAL NHIỀU LỚP VÀ LAN TRUYỀN NGƯỢC')
@@ -485,6 +503,13 @@ for l in range(L, 0, -1):
         'trước khi dừng sớm (Early Stopping, patience=6), không xảy ra quá khớp nghiêm trọng nhờ L2 (λ=10⁻⁴) và dừng sớm trên val. '
         'Adam tự cài hội tụ nhanh gấp đôi SGD (12 epoch so với 25 epoch, AP_val = 0,7599 vs 0,7423). Chênh lệch nhỏ giữa MLP tự cài (0,7599) '
         'và sklearn MLPClassifier (0,7528) là do bản tự cài sử dụng trọng số lớp cân bằng và mini-batch phân tầng giúp mỗi lô luôn có mẫu gian lận.')
+    add_h2(doc, '5.3. Chẩn đoán quá khớp, thiếu khớp và vai trò mini-batch phân tầng')
+    add_p(doc,
+        'Với dữ liệu mất cân bằng 0,20% gian lận trên train, một mini-batch thông thường kích thước nhỏ có xác suất không chứa bất kỳ mẫu gian lận '
+        'nào, làm gradient bị lệch hoàn toàn về lớp 0. Do đó, hàm _stratified_batches() trong src/mlp.py chia đều các mẫu dương vào từng lô để bảo đảm '
+        'mỗi bước cập nhật đều có tín hiệu của cả hai lớp. Về chẩn đoán quá khớp: mô hình 1 tầng ẩn [32] có dấu hiệu thiếu khớp nhẹ (AP_val = 0,7449), '
+        'mô hình 2 tầng ẩn [64, 32] cân bằng tốt nhất giữa độ phức tạp và tổng quát hóa, còn mô hình 3 tầng ẩn [128, 64, 32] chỉ tăng nhẹ lên 0,7611 '
+        'nhưng dừng sớm sớm hơn (epoch 9) do dễ khớp nhiễu.')
 
     # ── CHƯƠNG 6: ĐÁNH GIÁ TỔNG HỢP VÀ YÊU CẦU RIÊNG R1–R4 (B8, B9) ───────────
     add_h1(doc, 'CHƯƠNG 6. ĐÁNH GIÁ TỔNG HỢP VÀ YÊU CẦU RIÊNG R1–R4')
