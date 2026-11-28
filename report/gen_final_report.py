@@ -160,6 +160,7 @@ def df_to_table(doc, df: pd.DataFrame, caption: str, col_widths=None):
 def main():
     # Nạp toàn bộ bảng kết quả thật
     split_df = pd.read_csv(os.path.join(TAB_DIR, 'split_summary.csv'))
+    eda_df = pd.read_csv(os.path.join(TAB_DIR, 'eda_describe.csv'))
     b62_df = pd.read_csv(os.path.join(TAB_DIR, 'b62_new_features.csv'))
     b63_df = pd.read_csv(os.path.join(TAB_DIR, 'b63_pca_summary.csv'))
     b63_load = pd.read_csv(os.path.join(TAB_DIR, 'b63_pca_loadings_top10.csv'))
@@ -269,10 +270,13 @@ def main():
     )
 
     add_h2(doc, '1.3. Khám phá dữ liệu (EDA – B1.3)')
+    df_to_table(doc, eda_df.round(3), 'Bảng 1.0: Thống kê mô tả các biến tiêu biểu sau lọc trùng (nguồn: src/data_prep.py).',
+                col_widths=[1.8, 2.2, 2.2, 1.9, 1.9, 1.9, 1.9, 1.8])
     add_figure(doc, 'fig1_class_distribution.png', 'Hình 1.1: Phân phối nhãn mất cân bằng nghiêm trọng (0,1667% sau lọc trùng). Nguồn: src/data_prep.py.')
     add_figure(doc, 'fig2_amount_by_class.png', 'Hình 1.2: Phân phối Amount theo nhãn trên thang log. Nguồn: src/data_prep.py.')
     add_figure(doc, 'fig3_time_of_day.png', 'Hình 1.3: Mật độ giao dịch theo giờ (Time mod 86400). Nguồn: src/data_prep.py.')
     add_figure(doc, 'fig4_fisher_scores.png', 'Hình 1.4: Top-15 đặc trưng gốc theo Fisher score (fit chỉ trên train). Nguồn: src/data_prep.py.')
+    add_figure(doc, 'fig5_correlation_heatmap.png', 'Hình 1.5: Ma trận tương quan V1–V14 trên tập train (|r| TB = 0,0357). Nguồn: src/data_prep.py.')
     add_p(doc,
         'Nhận xét định lượng: (1) Hình 1.1 cho thấy tỉ lệ gian lận sau lọc trùng chỉ đạt 0,1667% (AP ngẫu nhiên ≈ 0,0017). '
         '(2) Hình 1.2 cho thấy Amount lệch phải rất mạnh (trung bình 88,47; trung vị hợp lệ 22,00; trung vị gian lận 9,82; max 25.691,16), '
@@ -360,7 +364,9 @@ def main():
     add_p(doc,
         'Các biến V1–V28 có thang đo khoảng, còn Amount và Time có thang đo tỉ lệ với đơn vị hoàn toàn khác biệt. Kiểm chứng trên tập train '
         'cho thấy trị tuyệt đối trung bình của V1–V28 đều nhỏ (< 0,50), tương quan ngoài đường chéo trung bình |r| = 0,0293 ≈ 0 và phương sai '
-        'giảm dần từ V1 đến V28 (Hình 3.1), xác nhận V1–V28 đúng là các thành phần chính PCA do Worldline tạo ra.')
+        'giảm dần từ V1 đến V28 (Hình 3.1), xác nhận V1–V28 đúng là các thành phần chính PCA do Worldline tạo ra. '
+        'Về ý nghĩa phân biệt, 3 đặc trưng gốc mạnh nhất là V17 (Fisher=93,34), V14 (62,16) và V12 (40,83) — đều có giá trị âm sâu ở giao dịch '
+        'gian lận; ngược lại, 3 đặc trưng yếu nhất là V25, V24 và Amount gốc (Fisher < 0,1) do phân phối chồng lấn hoặc bị ngoại lai kéo lệch.')
     add_figure(doc, 'fig_b61_v_variance.png', 'Hình 3.1: Phương sai giảm dần của V1–V28 trên tập train (B6.1). Nguồn: src/features.py.')
 
     add_h2(doc, '3.2. Xây dựng 6 đặc trưng mới (B6.2)')
@@ -381,6 +387,8 @@ def main():
                 col_widths=[1.8, 4.2, 4.2, 6.2])
     df_to_table(doc, b63_load.head(6), 'Bảng 3.3: Top-6 hệ số tải (loadings) lớn nhất của PC1 và PC2 (nguồn: src/features.py).',
                 col_widths=[4.0, 4.0, 4.0, 4.4])
+    df_to_table(doc, b64_df, 'Bảng 3.3b: Danh sách đặc trưng được giữ lại theo 2 họ Lọc (Fisher) và Nhúng (L1) (nguồn: src/features.py).',
+                col_widths=[3.6, 2.4, 10.4])
     add_figure(doc, 'fig_b64_lda_projection.png', 'Hình 3.3: Phân phối chiếu Fisher LDA 1 chiều trên val (B6.4). Nguồn: src/features.py.')
 
     add_h2(doc, '3.4. So sánh 4 nhóm đặc trưng và hiện tượng Hughes (B6.5)')
@@ -529,9 +537,15 @@ for l in range(L, 0, -1):
     df_to_table(doc, psi_df, 'Bảng 6.7: Chỉ số Population Stability Index (PSI) giữa train, val và test (nguồn: src/evaluate.py).',
                 col_widths=[5.4, 5.5, 5.5])
     add_p(doc,
-        'Nhận xét lỗi & PSI: 5 ca FP có xác suất p_mlp > 0,95 đều có V17 hoặc V14 âm rất sâu (giống mẫu gian lận); 5 ca FN có V17 dương '
-        '(0,71 đến 2,84) và V12 dương nên ngụy trang giống giao dịch hợp lệ, trong đó có ca thiệt hại lớn 1.096,99 EUR. Chỉ số PSI của '
-        'V17 (0,055) và Amount (0,008) rất ổn định (< 0,1), riêng V12 (0,299) và mahalanobis_legit (0,631) có dịch chuyển nhẹ theo thời gian.')
+        'Nhận xét lỗi & PSI: Nhóm phân tích 10 mẫu dự đoán sai tiêu biểu của MLP trên tập TEST (Bảng 6.6) và chia thành hai nhóm nguyên nhân:\n'
+        '– Nhóm 1 (False Positive – 5 ca báo nhầm có p_mlp > 0,95): Dù là giao dịch hợp lệ, các mẫu này đều có V17 âm sâu (−5,18 đến −5,78) '
+        'hoặc V14 âm sâu (−7,04 đến −7,35) kết hợp V12 âm, nằm trùng vùng mật độ của giao dịch gian lận. Một số ca có Amount rất nhỏ (0,00–1,99 EUR) '
+        'thường là giao dịch kiểm tra thẻ hợp lệ nhưng bị mô hình đánh dấu nhầm.\n'
+        '– Nhóm 2 (False Negative – 5 ca bỏ sót có p_mlp < 0,03): Đây là các giao dịch gian lận ngụy trang tinh vi với V17 dương (0,71 đến 2,84) '
+        'và V12 dương (0,50 đến 0,98), ngược chiều với đa số mẫu gian lận trong train. Đặc biệt ca tại Time=154.309s có Amount=1.096,99 EUR gây '
+        'thiệt hại lớn nhất trong nhóm bỏ sót.\n'
+        'Về giám sát trôi dữ liệu (Bảng 6.7), chỉ số PSI của V17 (0,0547) và Amount (0,0081) rất ổn định (< 0,1), V14 (0,1129) và V12 (0,2988) '
+        'dịch chuyển nhẹ, riêng mahalanobis_legit có PSI = 0,6314 cho thấy cấu trúc hiệp phương sai giữa các khung giờ có biến động.')
 
     # ── CHƯƠNG 7: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN ─────────────────────────────────
     add_h1(doc, 'CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN')
