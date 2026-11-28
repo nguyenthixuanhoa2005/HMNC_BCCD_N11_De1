@@ -370,21 +370,34 @@ def run_feature_selection_and_compare(train_df: pd.DataFrame, val_df: pd.DataFra
     ]
 
     comp_rows = []
+    rng_b = np.random.default_rng(SEED)
     for gname, Xtr_g, Xva_g in groups:
         lr = LogisticRegression(C=1.0, class_weight='balanced', max_iter=1000, random_state=SEED)
         lr.fit(Xtr_g, y_tr)
-        ap_lr = float(average_precision_score(y_va, lr.predict_proba(Xva_g)[:, 1]))
+        p_lr = lr.predict_proba(Xva_g)[:, 1]
+        ap_lr = float(average_precision_score(y_va, p_lr))
 
         mlp_sk = MLPClassifier(hidden_layer_sizes=(32, 16), max_iter=30, early_stopping=True,
                                random_state=SEED)
         mlp_sk.fit(Xtr_g, y_tr)
-        ap_mlp = float(average_precision_score(y_va, mlp_sk.predict_proba(Xva_g)[:, 1]))
+        p_mlp = mlp_sk.predict_proba(Xva_g)[:, 1]
+        ap_mlp = float(average_precision_score(y_va, p_mlp))
+
+        # Bootstrap 95% CI trên val (300 lần lặp) cho B6.5
+        n_v = len(y_va)
+        aps_lr_b, aps_mlp_b = [], []
+        for _ in range(300):
+            ib = rng_b.integers(0, n_v, size=n_v)
+            if y_va[ib].sum() == 0:
+                continue
+            aps_lr_b.append(average_precision_score(y_va[ib], p_lr[ib]))
+            aps_mlp_b.append(average_precision_score(y_va[ib], p_mlp[ib]))
 
         comp_rows.append({
             'Nhom_dac_trung': gname,
             'So_chieu': Xtr_g.shape[1],
-            'AP_Logistic_val': round(ap_lr, 4),
-            'AP_MLP_val': round(ap_mlp, 4),
+            'AP_Logistic_val': f"{ap_lr:.4f} ± {np.std(aps_lr_b, ddof=1):.4f}",
+            'AP_MLP_val': f"{ap_mlp:.4f} ± {np.std(aps_mlp_b, ddof=1):.4f}",
         })
 
     df_comp = pd.DataFrame(comp_rows)

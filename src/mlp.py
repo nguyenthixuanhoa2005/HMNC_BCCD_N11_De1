@@ -358,8 +358,9 @@ def run_mlp_experiments():
             'Loss_cuoi_train': round(m.train_loss_hist[-1], 4),
             'AP_val': round(ap_va, 4),
         })
-        ax.plot(range(1, len(m.val_loss_hist) + 1), m.val_loss_hist, marker='o', markersize=3, label=f'{oname} (AP={ap_va:.4f})')
+        ax.plot(range(1, len(m.val_loss_hist) + 1), m.val_loss_hist, marker='o', markersize=3, label=f'{oname} Val (AP={ap_va:.4f})')
         if opt == 'adam':
+            ax.plot(range(1, len(m.train_loss_hist) + 1), m.train_loss_hist, linestyle='--', color='black', label='Adam Train Loss')
             best_mlp = m
 
     ax.set_xlabel('Epoch')

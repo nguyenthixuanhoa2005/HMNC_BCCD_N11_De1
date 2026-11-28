@@ -1,3 +1,5 @@
-Thuat_toan,Loi_train_TB_SD,Max_diff_w_theo_eta
-"PLA (15 epoch, 5 seed)",215.2 ± 10.8,1.99e-11
-"Pocket (200 iter, 5 seed)",208.8 ± 35.1,Bất biến theo tỉ lệ khi w̃₀=0
+Thuat_toan,Loi_train_TB_SD,Ghi_chu
+"PLA (z-score, xáo trộn, 5 seed)",215.2 ± 10.8,Bất biến η: max||Δw̃||=1.99e-11
+"PLA (z-score, duyệt tuần tự)",176,Không xáo trộn theo epoch
+"PLA (không chuẩn hóa raw, xáo trộn)",391,Amount lớn chi phối bước cập nhật
+"Pocket (z-score, xáo trộn, 5 seed)",208.8 ± 35.1,Giữ nghiệm ít lỗi nhất qua các lần lặp

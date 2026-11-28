@@ -73,12 +73,12 @@ def add_h2(doc, text):
     return p
 
 
-def add_p(doc, text, bold=False, italic=False, size=11.5, space_after=5.0, align=WD_ALIGN_PARAGRAPH.JUSTIFY):
+def add_p(doc, text, bold=False, italic=False, size=12.0, space_after=6.0, align=WD_ALIGN_PARAGRAPH.JUSTIFY):
     p = doc.add_paragraph()
     p.alignment = align
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(space_after)
-    p.paragraph_format.line_spacing = 1.25
+    p.paragraph_format.line_spacing = 1.38
     fmt_run(p.add_run(text), size=size, bold=bold, italic=italic)
     return p
 
@@ -92,7 +92,21 @@ def add_formula(doc, text):
     return p
 
 
-def add_figure(doc, fname, caption, width_cm=14.5):
+def add_code_snippet(doc, title: str, code: str):
+    add_p(doc, title, bold=True, size=9.5, space_after=1.5)
+    p = doc.add_paragraph()
+    p.paragraph_format.left_indent = Cm(0.6)
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(5)
+    p.paragraph_format.line_spacing = 1.05
+    r = p.add_run(code.strip())
+    r.font.name = 'Consolas'
+    r.font.size = Pt(8.5)
+    r.font.color.rgb = RGBColor.from_string('1F3864')
+    return p
+
+
+def add_figure(doc, fname, caption, width_cm=15.0):
     fpath = os.path.join(FIG_DIR, fname)
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -170,9 +184,9 @@ def main():
 
     doc = Document()
     for sec in doc.sections:
-        sec.top_margin = Cm(2.0)
-        sec.bottom_margin = Cm(2.0)
-        sec.left_margin = Cm(2.5)
+        sec.top_margin = Cm(2.5)
+        sec.bottom_margin = Cm(2.5)
+        sec.left_margin = Cm(3.0)
         sec.right_margin = Cm(2.0)
 
     # ── TRANG BÌA (Phụ lục 1) ────────────────────────────────────────────────
@@ -239,8 +253,18 @@ def main():
         'Bộ dữ liệu Credit Card Fraud Detection do Nhóm Học máy ULB (Đại học Tự do Bruxelles) và Worldline công bố [4], '
         'cấp phép theo Database Contents License (DbCL) v1.0. Nhóm tải dữ liệu qua OpenML ID 1597 (tương đương Kaggle) vào ngày '
         '28/11/2026 qua script data/download_data.py; kích thước tệp creditcard.csv là 143,84 MB, mã băm SHA-256: '
-        '76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89. Dữ liệu gồm 284.807 giao dịch trong 48 giờ (0–172.792 s), '
-        'không có giá trị thiếu, gồm 31 cột: Time (giây, tỉ lệ), V1–V28 (thành phần chính PCA đã ẩn danh, khoảng), Amount (EUR, tỉ lệ) và Class (0/1, định danh).')
+        '76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89. Tập gốc gồm 284.807 giao dịch trong 48 giờ, không có giá trị thiếu.')
+    add_table(
+        doc,
+        ['Tên biến', 'Ý nghĩa', 'Đơn vị', 'Kiểu & Thang đo', 'Phạm vi / Ghi chú'],
+        [
+            ['Time', 'Thời gian từ giao dịch đầu tiên', 'Giây', 'Số thực, Tỉ lệ', '0 – 172.792 (≈ 48 giờ)'],
+            ['V1 – V28', '28 thành phần chính PCA ẩn danh', '–', 'Số thực, Khoảng', 'Đã qua PCA từ Worldline'],
+            ['Amount', 'Số tiền giao dịch', 'EUR', 'Số thực, Tỉ lệ', '0,00 – 25.691,16 (TB 88,47; TV 22,00)'],
+            ['Class', 'Nhãn giao dịch', '–', 'Nhị phân, Định danh', '0 = Hợp lệ (99,83%); 1 = Gian lận (0,17%)'],
+        ],
+        col_widths=[2.2, 4.4, 1.5, 3.2, 5.1]
+    )
 
     add_h2(doc, '1.3. Khám phá dữ liệu (EDA – B1.3)')
     add_figure(doc, 'fig1_class_distribution.png', 'Hình 1.1: Phân phối nhãn mất cân bằng nghiêm trọng (0,1667% sau lọc trùng). Nguồn: src/data_prep.py.')
@@ -345,11 +369,21 @@ def main():
     add_figure(doc, 'fig_b64_lda_projection.png', 'Hình 3.3: Phân phối chiếu Fisher LDA 1 chiều trên val (B6.4). Nguồn: src/features.py.')
 
     add_h2(doc, '3.4. So sánh 4 nhóm đặc trưng và hiện tượng Hughes (B6.5)')
-    df_to_table(doc, b65_df, 'Bảng 3.4: So sánh 4 nhóm đặc trưng trên cùng tập val (nguồn: src/features.py).',
-                col_widths=[5.6, 2.5, 4.1, 4.2])
+    df_to_table(doc, b65_df, 'Bảng 3.4: So sánh 4 nhóm đặc trưng trên cùng tập val (TB ± SD Bootstrap) (nguồn: src/features.py).',
+                col_widths=[5.2, 2.2, 4.5, 4.5])
     add_p(doc,
-        'Nhận xét: Khi rút gọn xuống 15 đặc trưng (Fisher-15), AP của Logistic giảm mạnh từ 0,7727 xuống 0,6578 do loại bỏ các thành phần trực giao '
-        'còn lại vẫn chứa tín hiệu gian lận tinh vi. PCA (k=26) giữ được 0,7624 vì V1–V28 vốn đã trực giao sẵn.')
+        'Nhận xét: Khi rút gọn xuống 15 đặc trưng (Fisher-15), AP của Logistic giảm mạnh từ 0,7727 ± 0,0542 xuống 0,6578 ± 0,0583 '
+        'do loại bỏ các thành phần trực giao còn lại vẫn chứa tín hiệu gian lận tinh vi (tương tự tác động mất thông tin trong hiện tượng Hughes). '
+        'PCA (k=26) giữ được 0,7624 ± 0,0600 vì V1–V28 vốn đã trực giao sẵn.')
+    add_code_snippet(doc, 'Đoạn mã 3.1: Trích cài đặt PCA tự viết bằng NumPy (src/features.py):',
+"""class MyPCA:
+    def fit(self, X):
+        self.mean_ = X.mean(axis=0)
+        Xc = X - self.mean_
+        cov = (Xc.T @ Xc) / (len(X) - 1)
+        eigvals, eigvecs = np.linalg.eigh(cov)
+        idx = np.argsort(eigvals)[::-1]
+        self.components_ = eigvecs[:, idx[:self.n_components]].T""")
 
     # ── CHƯƠNG 4: MÔ HÌNH TUYẾN TÍNH (B3 & B4) ────────────────────────────────
     add_h1(doc, 'CHƯƠNG 4. MÔ HÌNH TUYẾN TÍNH: TỐI ƯU GD VÀ PERCEPTRON')
@@ -358,12 +392,13 @@ def main():
     add_p(doc,
         'Kiểm tra đạo hàm bằng sai phân trung tâm trên float64 đạt sai số tương đối 1,31×10⁻¹⁰ ≤ 10⁻⁶. Cùng khởi tạo và η=0,05 qua 120 bước '
         'cập nhật (Hình 4.1), Adam tự cài đạt loss thấp nhất (0,3073) và AP_val cao nhất (0,7253), vượt Momentum (0,6261) và Mini-batch GD (0,5731). '
-        'Khi tăng số bước cập nhật với η=0,005 (B3.4), mô hình Logistic tự cài đạt AP_val xấp xỉ đối chứng sklearn cùng hệ số C = 1/(λN).')
+        'Khi chạy Batch Momentum đủ 400 bước với η=0,02 (B3.4), mô hình Logistic tự cài đạt AP_val = 0,7737, chỉ chênh 0,0051 so với đối chứng '
+        'sklearn (0,7686) cùng hệ số C = 1/(λN) (chênh lệch nhỏ do sklearn dùng L-BFGS bậc hai hội tụ sâu hơn ở vùng phẳng).')
     add_figure(doc, 'fig_b32_gd_momentum_adam.png', 'Hình 4.1: So sánh Mini-batch GD, Momentum và Adam tự cài (B3.2). Nguồn: src/b3_b4_experiments.py.')
     df_to_table(doc, b32_df, 'Bảng 4.1: Kết quả so sánh GD, Momentum và Adam cùng khởi tạo (nguồn: src/b3_b4_experiments.py).',
                 col_widths=[4.6, 4.2, 3.8, 3.8])
     df_to_table(doc, b34_df, 'Bảng 4.2: Đối chứng Logistic tự cài với sklearn cùng hệ số L2 (nguồn: src/b3_b4_experiments.py).',
-                col_widths=[6.4, 5.0, 5.0])
+                col_widths=[5.6, 3.6, 3.6, 3.6])
 
     add_h2(doc, '4.2. Ảnh hưởng tốc độ học η và chuẩn hóa z-score (B3.3)')
     add_figure(doc, 'fig_b33_lr_zscore.png', 'Hình 4.2: Đường mất mát theo tốc độ học η ∈ {10⁻³, 10⁻², 10⁻¹, 1} (B3.3). Nguồn: src/b3_b4_experiments.py.')
@@ -377,11 +412,19 @@ def main():
     add_h2(doc, '4.3. Perceptron (PLA, Pocket), khả tách LP và vùng quyết định 2D (B4.1–B4.4)')
     add_p(doc,
         'Kiểm tra khả tách tuyến tính bằng bài toán LP khả thi (scipy.optimize.linprog) trả về infeasible (separable = False). '
-        'Do dữ liệu không khả tách và bị lớp đa số (99,8%) chi phối, PLA không hội tụ (215,2 ± 10,8 lỗi qua 5 seed) và dao động qua các epoch, '
-        'trong khi Pocket lưu nghiệm ít lỗi nhất (208,8 ± 35,1 lỗi). Kiểm chứng bất biến theo η khi w̃₀ = 0 cho sai khác chuẩn hóa = 1,99×10⁻¹¹ ≈ 0.')
+        'Do dữ liệu không khả tách và bị lớp đa số (99,8%) chi phối, PLA không hội tụ (215,2 ± 10,8 lỗi khi xáo trộn, 176 lỗi khi duyệt tuần tự), '
+        'trong khi không chuẩn hóa (raw) làm lỗi tăng vọt lên 391 do biên độ Amount lớn chi phối bước cập nhật. Pocket lưu nghiệm ít lỗi nhất '
+        '(208,8 ± 35,1 lỗi). Kiểm chứng bất biến theo η khi w̃₀ = 0 cho sai khác chuẩn hóa = 1,99×10⁻¹¹ ≈ 0.')
     add_figure(doc, 'fig_b43_pla_pocket_errors.png', 'Hình 4.3: Số lỗi theo epoch của PLA và Pocket (SEED=2037) (B4.3). Nguồn: src/b3_b4_experiments.py.')
-    df_to_table(doc, b43_df, 'Bảng 4.4: Thống kê PLA/Pocket qua 5 hạt giống (2037–2041) và bất biến η (nguồn: src/b3_b4_experiments.py).',
-                col_widths=[4.8, 5.2, 6.4])
+    df_to_table(doc, b43_df, 'Bảng 4.4: So sánh PLA/Pocket theo chuẩn hóa, thứ tự duyệt qua 5 seed và bất biến η (nguồn: src/b3_b4_experiments.py).',
+                col_widths=[5.4, 4.2, 6.8])
+    add_code_snippet(doc, 'Đoạn mã 4.1: Lan truyền ngược BP1–BP4 tự cài bằng NumPy (src/mlp.py):',
+"""dZ = (sw * (cache[f'A{L}'] - y)) / n
+for l in range(L, 0, -1):
+    grads[f'W{l}'] = (cache[f'A{l-1}'].T @ dZ) + self.lam * p[f'W{l}']
+    grads[f'b{l}'] = np.sum(dZ, axis=0, keepdims=True)
+    if l > 1:
+        dZ = (dZ @ p[f'W{l}'].T) * _act_backward(cache[f'Z{l-1}'], cache[f'A{l-1}'], self.activation)""")
     add_figure(doc, 'fig_b44_decision_boundary_2d.png', 'Hình 4.4: Vùng quyết định 2D trên (V17, V14) cho Pocket, Logistic và MLP (B4.4). Nguồn: src/b3_b4_experiments.py.')
     add_p(doc,
         'Giải thích Hình 4.4: Pocket và Logistic chỉ tạo được siêu phẳng tuyến tính (khác nhau ở chỗ J_P không phạt các điểm đúng sát biên), '
