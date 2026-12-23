@@ -1,0 +1,5 @@
+Thong_ke,Cach_chon_nguong_val,tau_val,Canh_bao_test,Precision_test,Recall_test,F1_test
+SPE (k=30),p99 trên val (~1% cảnh báo),1.6298,562,0.1014,0.7703,0.1792
+SPE (k=30),F1-max trên val,22.0781,79,0.7089,0.7568,0.732
+T² (k=30),p99 trên val (~1% cảnh báo),267.2883,380,0.0263,0.1351,0.0441
+T² (k=30),F1-max trên val,95.689,1518,0.031,0.6351,0.059

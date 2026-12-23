@@ -1,0 +1,5 @@
+Mo_hinh,AP_val,ROC_AUC_val
+"PLA (15 epoch, tự cài)",0.4367,0.8523
+"Pocket (300 bước, tự cài)",0.6996,0.8212
+"Logistic (Adam tự cài, B3)",0.7526,0.9735
+"MLP [64, 32] (tự cài, B5)",0.7586,0.9415

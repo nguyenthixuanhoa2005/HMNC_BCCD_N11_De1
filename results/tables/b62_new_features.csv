@@ -1,7 +1,7 @@
-Dac_trung,Cong_thuc,Y_nghia,Fisher_train
-mahalanobis_legit,sqrt((V - μ₀)ᵀ Σ₀⁻¹ (V - μ₀)),Khoảng cách bất thường tới tâm lớp hợp lệ (train),171.102
-tx_density_600s,log(1 + count(t - 600s < τ ≤ t)),Mật độ giao dịch hệ thống 10 phút gần nhất,0.514
-is_night,I[(Time mod 86400)/3600 < 6],Cờ giao dịch khung giờ thấp điểm 0–6h,0.3211
-hour_sin,sin(2π·(Time mod 86400)/86400),Chu kỳ giờ trong ngày (thành phần sin),0.1489
-log_amount,log(1 + Amount),Giảm độ lệch phải mạnh của số tiền giao dịch,0.0331
-hour_cos,cos(2π·(Time mod 86400)/86400),Chu kỳ giờ trong ngày (thành phần cos),0.0108
+Dac_trung,Cong_thuc,Y_nghia,Fisher_truoc,Fisher_sau
+mahalanobis_legit,sqrt((V - μ₀)ᵀ Σ₀⁻¹ (V - μ₀)),Khoảng cách bất thường tới tâm lớp hợp lệ (train),Max(V1–V28): 93.3361,171.102
+tx_density_600s,log(1 + count(t - 600s < τ < t)),Mật độ giao dịch hệ thống 10 phút quá khứ,Time gốc: 0.0456,0.5133
+is_night,I[(Time mod 86400)/3600 < 6],Cờ giao dịch khung giờ thấp điểm 0–6h,Time gốc: 0.0456,0.3211
+hour_sin,sin(2π·(Time mod 86400)/86400),Chu kỳ giờ trong ngày (thành phần sin),Time gốc: 0.0456,0.1489
+log_amount,log(1 + Amount),Giảm độ lệch phải và ngoại lai số tiền giao dịch,Amount gốc: 0.0108,0.0331
+hour_cos,cos(2π·(Time mod 86400)/86400),Chu kỳ giờ trong ngày (thành phần cos),Time gốc: 0.0456,0.0108

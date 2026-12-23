@@ -1,11 +1,11 @@
-Kien_truc,Tham_so,Kich_thuoc,Sai_so_tuong_doi,Dat_1e_6
-6-4-1,W1,"(6, 4)",1.76e-10,True
-6-4-1,b1,"(1, 4)",1.32e-11,True
-6-4-1,W2,"(4, 1)",9.14e-11,True
-6-4-1,b2,"(1, 1)",1.13e-11,True
-6-5-3-1,W1,"(6, 5)",3.74e-10,True
-6-5-3-1,b1,"(1, 5)",5.88e-11,True
-6-5-3-1,W2,"(5, 3)",1.37e-10,True
-6-5-3-1,b2,"(1, 3)",1.97e-11,True
-6-5-3-1,W3,"(3, 1)",2.53e-11,True
-6-5-3-1,b3,"(1, 1)",3.95e-12,True
+Kien_truc,Kich_hoat,Tham_so,Kich_thuoc,Sai_so_tuong_doi,Dat_1e_6
+6-4-1,tanh,W1,"(6, 4)",1.58e-10,True
+6-4-1,tanh,b1,"(1, 4)",1.93e-11,True
+6-4-1,tanh,W2,"(4, 1)",9.95e-11,True
+6-4-1,tanh,b2,"(1, 1)",2.29e-12,True
+6-5-3-1,sigmoid,W1,"(6, 5)",2.80e-09,True
+6-5-3-1,sigmoid,b1,"(1, 5)",2.84e-10,True
+6-5-3-1,sigmoid,W2,"(5, 3)",1.06e-10,True
+6-5-3-1,sigmoid,b2,"(1, 3)",3.05e-11,True
+6-5-3-1,sigmoid,W3,"(3, 1)",1.53e-11,True
+6-5-3-1,sigmoid,b3,"(1, 1)",2.34e-12,True

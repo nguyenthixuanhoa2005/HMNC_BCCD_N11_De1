@@ -1,3 +1,3 @@
 Phuong_phap,So_dac_trung,Danh_sach
-Loc (Fisher top-15),15,"mahalanobis_legit, V17, V14, V12, V3, V10, V16, V7, V11, V4, V18, V1, V5, V2, V9"
-Nhung (Logistic L1),34,"V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, hour_sin, hour_cos, is_night, log_amount, mahalanobis_legit, tx_density_600s"
+Lọc (Fisher top-15),15,"mahalanobis_legit, V17, V14, V12, V3, V10, V16, V7, V11, V4, V18, V1, V5, V2, V9"
+"Nhúng (Logistic L1 ISTA, λ1=0,005)",22,"V2, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V16, V18, V19, V20, V22, V23, V24, V26, hour_sin, mahalanobis_legit"

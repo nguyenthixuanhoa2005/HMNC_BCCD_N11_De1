@@ -1,6 +1,7 @@
-eta,Chuan_hoa,Loss_cuoi,AP_val,Hien_tuong,Kappa_raw,Kappa_zscore
-0.0001,Không (raw),1.285,0.4139,Không ổn định (Amount lớn),1.27e+06,582.10
-0.001,z-score,0.8474,0.764,Chậm,1.27e+06,582.10
-0.01,z-score,0.648,0.7713,Tốt,1.27e+06,582.10
-0.1,z-score,0.3476,0.4213,Tốt,1.27e+06,582.10
-1.0,z-score,0.3573,0.6674,Dao động mạnh,1.27e+06,582.10
+eta,Chuan_hoa,Loss_cuoi,AP_val,Hien_tuong,Kappa_H
+0.01,Không (raw),3.3506,0.0016,Phân kỳ / mất ổn định,7.27e+05
+0.001,z-score,0.4554,0.7508,Hội tụ rất chậm,5177.90
+0.01,z-score,0.3751,0.7786,Hội tụ chậm,5177.90
+0.1,z-score,0.2169,0.7638,"Hội tụ nhanh, ổn định",5177.90
+1.0,z-score,0.152,0.7338,Dao động,5177.90
+10.0,z-score,0.2799,0.6842,Phân kỳ (vượt ngưỡng 2/λ_max),5177.90

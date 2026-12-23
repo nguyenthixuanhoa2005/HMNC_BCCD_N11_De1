@@ -1,0 +1,6 @@
+Cau_hinh_chinh_quy_hoa,Epoch,Loss_train,Loss_val,AP_train,AP_val,Chan_doan
+"Không L2, không dừng sớm (quá khớp)",20,0.018,0.0728,0.9099,0.7364,Quá khớp nhẹ
+"L2=1e-4, không dừng sớm",20,0.0284,0.08,0.9058,0.7359,Tốt
+L2=1e-4 + Dừng sớm (cân bằng),11,0.0448,0.0695,0.7786,0.7586,Tốt
+"L2=1e-4 + Dropout 0,2 + Dừng sớm",18,0.0528,0.0692,0.7948,0.7746,Tốt
+"L2 quá mạnh λ=0,1 (thiếu khớp)",10,0.2381,0.2103,0.7435,0.7647,Thiếu khớp

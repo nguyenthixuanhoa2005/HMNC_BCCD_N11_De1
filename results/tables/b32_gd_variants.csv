@@ -1,4 +1,5 @@
-Phuong_phap,So_cap_nhat_dat_0.25,Loss_cuoi,AP_val
-Mini-batch GD,>120,0.3867,0.5731
-"Momentum (γ=0,9)",>120,0.3661,0.6261
-Adam (tự cài),>120,0.3073,0.7253
+Phuong_phap,So_cap_nhat_dat_0.25,Loss_sau_300_buoc,AP_val
+Batch GD thường,105,0.1785,0.7108
+"Momentum (γ=0,9)",18,0.1371,0.7732
+"Nesterov NAG (γ=0,9)",18,0.1368,0.7732
+Adam (tự cài),19,0.1337,0.7132

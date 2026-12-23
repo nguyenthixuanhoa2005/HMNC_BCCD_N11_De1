@@ -12,7 +12,7 @@ import json
 import numpy as np
 import pandas as pd
 
-SEED = 2037
+SEED = int(os.environ.get('SEED', 2037))
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROC_DIR = os.path.join(ROOT_DIR, 'data', 'processed')
 TAB_DIR = os.path.join(ROOT_DIR, 'results', 'tables')
@@ -54,15 +54,21 @@ def run_hand_calc():
     idx = [int(p[0]), int(n[0]), int(p[1]), int(n[1]), int(p[2]), int(n[2])]
 
     X6 = X_z[idx]                # (6, 2)
+    X6_raw = X_all[idx][:, top2_idx]
     y6_01 = y_train[idx]         # {0, 1}
     y6_pm1 = np.where(y6_01 == 1, 1, -1)
 
     lines = []
     lines.append(f"=== B7. CHỌN 6 MẪU (SEED = {SEED}) ===")
     lines.append(f"2 đặc trưng Fisher cao nhất (chuẩn hóa z-score theo train): {top2_cols}")
+    lines.append(f"Fisher score: {top2_cols[0]}={fisher[top2_idx[0]]:.6f}, {top2_cols[1]}={fisher[top2_idx[1]]:.6f}")
+    lines.append(f"mu_tr={np.round(mu_tr, 6).tolist()}, sd_tr(ddof=1)={np.round(sd_tr, 6).tolist()}")
     lines.append(f"Chỉ số dòng trong train (xen kẽ +, -, +, -, +, -): {idx}")
     for k in range(6):
-        lines.append(f"  Mẫu {k+1} (idx={idx[k]}): x = ({X6[k,0]:.4f}, {X6[k,1]:.4f}), y_01={y6_01[k]}, y_pm1={y6_pm1[k]:+d}")
+        lines.append(
+            f"  Mẫu {k+1} (idx={idx[k]}): raw=({X6_raw[k,0]:.4f}, {X6_raw[k,1]:.4f}) "
+            f"-> x=({X6[k,0]:.4f}, {X6[k,1]:.4f}), y_01={y6_01[k]}, y_pm1={y6_pm1[k]:+d}"
+        )
 
     # ── B7.1 (a): 1 bước Batch GD Logistic (không chính quy hóa, w̃0=0, η=0.1) ──
     X6_tilde = np.hstack([X6, np.ones((6, 1))])
@@ -70,10 +76,13 @@ def run_hand_calc():
     eta = 0.1
     z_lg = X6_tilde @ w_tilde
     yhat_lg = _sigmoid(z_lg)
-    J0_lg = float(-np.mean(y6_01 * np.log(yhat_lg) + (1 - y6_01) * np.log(1 - yhat_lg)))
-    grad_lg = (X6_tilde.T @ (yhat_lg - y6_01)) / 6.0
+    err_lg = yhat_lg - y6_01
+    loss_i_lg = -(y6_01 * np.log(yhat_lg) + (1 - y6_01) * np.log(1 - yhat_lg))
+    J0_lg = float(np.mean(loss_i_lg))
+    grad_lg = (X6_tilde.T @ err_lg) / 6.0
     w1_tilde = w_tilde - eta * grad_lg
-    yhat1_lg = _sigmoid(X6_tilde @ w1_tilde)
+    z1_lg = X6_tilde @ w1_tilde
+    yhat1_lg = _sigmoid(z1_lg)
     J1_lg = float(-np.mean(y6_01 * np.log(yhat1_lg) + (1 - y6_01) * np.log(1 - yhat1_lg)))
 
     lines.append("\n=== B7.1(a). MỘT BƯỚC BATCH GD LOGISTIC ===")
@@ -82,10 +91,12 @@ def run_hand_calc():
     lines.append(f"J(w̃^(0)) = {J0_lg:.4f}")
     lines.append(f"∇J(w̃^(0)) = ({grad_lg[0]:.4f}, {grad_lg[1]:.4f}, {grad_lg[2]:.4f})")
     lines.append(f"w̃^(1) = ({w1_tilde[0]:.4f}, {w1_tilde[1]:.4f}, {w1_tilde[2]:.4f})")
+    lines.append(f"ŷ^(1) = {np.round(yhat1_lg, 4).tolist()}")
     lines.append(f"J(w̃^(1)) = {J1_lg:.4f}")
 
     # ── B7.1 (b): 1 epoch PLA trên 6 mẫu ──────────────────────────────────────
     w_pla = np.zeros(3, dtype=np.float64)
+    pla_steps = []
     lines.append("\n=== B7.1(b). MỘT EPOCH PLA TRÊN 6 MẪU ===")
     for k in range(6):
         xk = X6_tilde[k]
@@ -93,12 +104,27 @@ def run_hand_calc():
         g = float(w_pla @ xk)
         yg = float(yk * g)
         upd = (yg <= 0.0)
+        w_before = w_pla.copy()
         if upd:
             w_pla = w_pla + yk * xk
+        pla_steps.append({
+            'step': k + 1,
+            'idx': int(idx[k]),
+            'y_pm1': int(yk),
+            'x_tilde': xk.tolist(),
+            'w_before': w_before.tolist(),
+            'g': float(g),
+            'y_g': float(yg),
+            'updated': bool(upd),
+            'w_after': w_pla.tolist(),
+        })
         lines.append(
             f"  Bước {k+1} (y={yk:+d}): g={g:.4f}, y·g={yg:.4f}, "
             f"cập nhật={'CÓ' if upd else 'KHÔNG'} -> w̃=({w_pla[0]:.4f}, {w_pla[1]:.4f}, {w_pla[2]:.4f})"
         )
+    pla_preds = np.where((X6_tilde @ w_pla) >= 0.0, 1, -1)
+    pla_err = int(np.sum(pla_preds != y6_pm1))
+    lines.append(f"Lỗi sau 1 epoch PLA trên 6 mẫu: {pla_err}/6")
 
     # ── B7.2: Mạng 2-2-1 trên mẫu thứ nhất ────────────────────────────────────
     x1 = X6[0]                   # (2,)
@@ -176,14 +202,18 @@ def run_hand_calc():
     X6_neg = X6[y6_01 == 0]
     m_pos = X6_pos.mean(axis=0)
     m_neg = X6_neg.mean(axis=0)
-    SW = ((X6_pos - m_pos).T @ (X6_pos - m_pos)) + ((X6_neg - m_neg).T @ (X6_neg - m_neg))
+    m_diff = m_pos - m_neg
+    S_pos = (X6_pos - m_pos).T @ (X6_pos - m_pos)
+    S_neg = (X6_neg - m_neg).T @ (X6_neg - m_neg)
+    SW = S_pos + S_neg
     reg_used = False
     if np.linalg.cond(SW) > 1e8:
         SW = SW + 1e-3 * np.eye(2)
         reg_used = True
-    w_lda = np.linalg.solve(SW, m_pos - m_neg)
-    w_lda = w_lda / np.linalg.norm(w_lda)
+    w_lda_unnorm = np.linalg.solve(SW, m_diff)
+    w_lda = w_lda_unnorm / np.linalg.norm(w_lda_unnorm)
     proj_lda = X6 @ w_lda
+    z_pca_all = Xc6 @ eigvecs
 
     lines.append("\n=== B7.3. PCA & LDA TRÊN 6 MẪU × 2 ĐẶC TRƯNG ===")
     lines.append(f"PCA mean = ({mu6[0]:.4f}, {mu6[1]:.4f})")
@@ -200,8 +230,107 @@ def run_hand_calc():
     out_txt = os.path.join(TAB_DIR, 'b7_hand_calc.txt')
     with open(out_txt, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
+
+    detail = {
+        'seed': int(SEED),
+        'top2_cols': top2_cols,
+        'fisher_scores': [float(fisher[top2_idx[0]]), float(fisher[top2_idx[1]])],
+        'mu_tr': mu_tr.tolist(),
+        'sd_tr': sd_tr.tolist(),
+        'idx': idx,
+        'samples': [
+            {
+                'k': k + 1,
+                'idx': int(idx[k]),
+                'raw': X6_raw[k].tolist(),
+                'x': X6[k].tolist(),
+                'y_01': int(y6_01[k]),
+                'y_pm1': int(y6_pm1[k]),
+            }
+            for k in range(6)
+        ],
+        'b71a': {
+            'w0': w_tilde.tolist(),
+            'eta': float(eta),
+            'z0': z_lg.tolist(),
+            'yhat0': yhat_lg.tolist(),
+            'err0': err_lg.tolist(),
+            'loss_i0': loss_i_lg.tolist(),
+            'J0': float(J0_lg),
+            'grad0': grad_lg.tolist(),
+            'w1': w1_tilde.tolist(),
+            'z1': z1_lg.tolist(),
+            'yhat1': yhat1_lg.tolist(),
+            'J1': float(J1_lg),
+        },
+        'b71b': {
+            'w0': [0.0, 0.0, 0.0],
+            'steps': pla_steps,
+            'final_w': w_pla.tolist(),
+            'final_err': int(pla_err),
+        },
+        'b72': {
+            'x1': x1.tolist(),
+            'y1': int(y1),
+            'eta': float(eta_mlp),
+            'W1': W1.tolist(),
+            'b1': b1.tolist(),
+            'w2': w2.tolist(),
+            'b2': float(b2),
+            'z1': z1.tolist(),
+            'a1': a1.tolist(),
+            'z2': float(z2),
+            'yhat': float(yhat1),
+            'J0': float(J0_mlp),
+            'delta2': float(delta2),
+            'delta1': delta1.tolist(),
+            'grad_w2': grad_w2.tolist(),
+            'grad_b2': float(grad_b2),
+            'grad_W1': grad_W1.tolist(),
+            'grad_b1': grad_b1.tolist(),
+            'num_grad_W1_00': float(num_grad_W1_00),
+            'abs_diff_fd': float(abs(grad_W1[0, 0] - num_grad_W1_00)),
+            'W1_new': W1_new.tolist(),
+            'b1_new': b1_new.tolist(),
+            'w2_new': w2_new.tolist(),
+            'b2_new': float(b2_new),
+            'a1_new': a1_new.tolist(),
+            'yhat_new': float(yhat_new),
+            'J1': float(J1_mlp),
+        },
+        'b73': {
+            'mu6': mu6.tolist(),
+            'Xc6': Xc6.tolist(),
+            'cov6': cov6.tolist(),
+            'cov_trace': float(np.trace(cov6)),
+            'cov_det': float(np.linalg.det(cov6)),
+            'eigvals': eigvals.tolist(),
+            'eigvecs': eigvecs.tolist(),
+            'var_ratio': var_ratio.tolist(),
+            'z_pca_1': z_pca_1.tolist(),
+            'z_pca_all': z_pca_all.tolist(),
+            'm_pos': m_pos.tolist(),
+            'm_neg': m_neg.tolist(),
+            'm_diff': m_diff.tolist(),
+            'S_pos': S_pos.tolist(),
+            'S_neg': S_neg.tolist(),
+            'SW': SW.tolist(),
+            'SW_det': float(np.linalg.det(SW)),
+            'SW_inv': np.linalg.inv(SW).tolist(),
+            'reg_used': bool(reg_used),
+            'w_lda_unnorm': w_lda_unnorm.tolist(),
+            'w_lda': w_lda.tolist(),
+            'proj_lda': proj_lda.tolist(),
+            'm_proj_pos': float(m_pos @ w_lda),
+            'm_proj_neg': float(m_neg @ w_lda),
+        },
+    }
+    out_json = os.path.join(TAB_DIR, 'b7_hand_calc_detail.json')
+    with open(out_json, 'w', encoding='utf-8') as f:
+        json.dump(detail, f, ensure_ascii=False, indent=2)
+
     print('\n'.join(lines))
-    print(f"\n✓ Đã lưu đối chiếu tính tay: {out_txt}")
+    print(f"\n✓ Đã lưu đối chiếu tính tay: {out_txt} & {out_json}")
 
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
-Thuat_toan,Loi_train_TB_SD,Ghi_chu
-"PLA (z-score, xáo trộn, 5 seed)",215.2 ± 10.8,Bất biến η: max||Δw̃||=1.99e-11
-"PLA (z-score, duyệt tuần tự)",176,Không xáo trộn theo epoch
-"PLA (không chuẩn hóa raw, xáo trộn)",391,Amount lớn chi phối bước cập nhật
-"Pocket (z-score, xáo trộn, 5 seed)",208.8 ± 35.1,Giữ nghiệm ít lỗi nhất qua các lần lặp
+Thuat_toan,Loi_train_TB_SD,Loi_val_TB_SD,AP_val_TB_SD
+"PLA (z-score, xáo trộn, 5 seed)",236.8 ± 94.0,81.8 ± 43.4,0.5953 ± 0.2100
+"PLA (z-score, duyệt tuần tự)",243,54,0.7264
+"PLA (không chuẩn hóa raw, 5 seed)",207.4 ± 88.1,72.0 ± 71.3,0.6963 ± 0.1598
+"Pocket (z-score, xáo trộn, 5 seed)",128.2 ± 1.9,25.4 ± 4.5,0.7050 ± 0.0200

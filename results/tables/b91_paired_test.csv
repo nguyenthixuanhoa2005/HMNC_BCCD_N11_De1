@@ -1,2 +1,2 @@
-delta_AP_mean,CI_95_low,CI_95_high,p_bootstrap,McNemar_n01,McNemar_n10,McNemar_chi2,McNemar_p
-0.108,0.0388,0.2013,0.0,4,2798,2784.0289,0.0
+delta_AP_mean,CI_95_low,CI_95_high,p_bootstrap,delta_AUC,DeLong_z,DeLong_p,tau_MLP_valF1,tau_LR_valF1,McNemar_n01,McNemar_n10,McNemar_chi2,McNemar_p
+0.0279,-0.0134,0.085,0.242,-0.0062,-0.5659,0.5715,0.959,0.999,9,20,3.4483,0.0633

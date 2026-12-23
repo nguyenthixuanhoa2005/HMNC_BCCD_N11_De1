@@ -2,5 +2,8 @@ Dac_trung,PSI_train_val,PSI_train_test
 V17,0.0453,0.0547
 V14,0.0963,0.1129
 V12,0.2621,0.2988
+V4,0.1452,0.1923
 Amount,0.0135,0.0081
 mahalanobis_legit,0.8095,0.6314
+tx_density_600s,4.2253,1.4946
+p_mlp (điểm mô hình),0.1046,0.0565

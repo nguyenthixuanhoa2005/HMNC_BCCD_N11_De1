@@ -19,7 +19,7 @@ def run_step(label: str, script_rel_path: str):
     script_path = os.path.join(ROOT_DIR, script_rel_path)
     print(f"\n{'='*60}\n▶ {label}: {script_rel_path}\n{'='*60}")
     t0 = time.time()
-    res = subprocess.run([sys.executable, script_path], cwd=ROOT_DIR)
+    res = subprocess.run([sys.executable, '-u', script_path], cwd=ROOT_DIR)
     if res.returncode != 0:
         print(f"✗ Lỗi ở bước {label} (exit code {res.returncode})")
         sys.exit(res.returncode)

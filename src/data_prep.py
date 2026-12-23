@@ -24,8 +24,8 @@ import pandas as pd
 from scipy import stats
 
 # ── Cấu hình ──────────────────────────────────────────────────────────────────
-SEED       = 2037              # Nhóm 11: SEED = 2026 + 11
-G          = 11
+SEED       = int(os.environ.get('SEED', 2037))
+G          = SEED - 2026
 ROOT_DIR      = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH     = os.path.join(ROOT_DIR, 'data', 'creditcard.csv')
 PROCESSED_DIR = os.path.join(ROOT_DIR, 'data', 'processed')
@@ -42,7 +42,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
     handlers=[
-        logging.FileHandler(os.path.join(TABLES_DIR, 'data_prep.log'), encoding='utf-8'),
+        logging.FileHandler(os.path.join(TABLES_DIR, 'data_prep.log'), mode='w', encoding='utf-8'),
         logging.StreamHandler(sys.stdout),
     ]
 )
@@ -209,17 +209,29 @@ def run_eda(df: pd.DataFrame, train: pd.DataFrame):
     fig_paths = []
 
     # ── Hình 1: Phân phối nhãn (imbalance) ────────────────────────────────────
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2))
     counts = df['Class'].value_counts()
     axes[0].bar(['Hợp lệ (0)', 'Gian lận (1)'], counts.values,
                 color=['steelblue', 'tomato'], edgecolor='black')
     axes[0].set_title('Hình 1a: Số lượng giao dịch theo nhãn')
     axes[0].set_ylabel('Số giao dịch')
+    axes[0].set_ylim(0, counts.max() * 1.12)
     for i, v in enumerate(counts.values):
-        axes[0].text(i, v + 500, f'{v:,}', ha='center', fontsize=10)
+        axes[0].text(i, v + counts.max() * 0.02, f'{v:,}', ha='center', fontsize=10, fontweight='bold')
 
-    axes[1].pie(counts.values, labels=[f'Hợp lệ\n{counts[0]:,}', f'Gian lận\n{counts[1]:,}'],
-                colors=['steelblue', 'tomato'], autopct='%1.3f%%', startangle=90)
+    wedges, _, autotexts = axes[1].pie(
+        counts.values,
+        colors=['steelblue', 'tomato'],
+        autopct='%1.3f%%',
+        startangle=90,
+        explode=(0, 0.08),
+        pctdistance=0.65,
+    )
+    axes[1].legend(
+        wedges,
+        [f'Hợp lệ (0): {counts[0]:,}', f'Gian lận (1): {counts[1]:,}'],
+        loc='lower center', bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=9
+    )
     axes[1].set_title('Hình 1b: Tỉ lệ nhãn')
     fig.suptitle('Phân phối nhãn – Mất cân bằng nghiêm trọng', fontsize=12, fontweight='bold')
     plt.tight_layout()
@@ -232,17 +244,17 @@ def run_eda(df: pd.DataFrame, train: pd.DataFrame):
              f"nhưng AP ≈ {df['Class'].mean():.4f}")
 
     # ── Hình 2: Phân phối Amount (hợp lệ vs gian lận) ─────────────────────────
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     for ax, (cls, label, color) in zip(axes,
             [(0, 'Hợp lệ (0)', 'steelblue'), (1, 'Gian lận (1)', 'tomato')]):
         subset = df[df['Class'] == cls]['Amount']
         ax.hist(subset, bins=60, color=color, edgecolor='none', alpha=0.8)
-        ax.set_xlabel('Amount (USD)')
+        ax.set_xlabel('Amount (EUR)')
         ax.set_ylabel('Tần suất')
         ax.set_title(f'{label}\nMean={subset.mean():.2f}  Median={subset.median():.2f}  '
-                     f'Max={subset.max():.2f}')
+                     f'Max={subset.max():.2f} EUR')
         ax.set_yscale('log')
-    fig.suptitle('Hình 2: Phân phối Amount (thang log) theo nhãn', fontsize=12, fontweight='bold')
+    fig.suptitle('Phân phối Amount (thang log) theo nhãn', fontsize=12, fontweight='bold')
     plt.tight_layout()
     p = os.path.join(FIGURES_DIR, 'fig2_amount_by_class.png')
     fig.savefig(p, dpi=150, bbox_inches='tight')
@@ -250,9 +262,27 @@ def run_eda(df: pd.DataFrame, train: pd.DataFrame):
     fig_paths.append(p)
     median_legit = df[df['Class']==0]['Amount'].median()
     median_fraud = df[df['Class']==1]['Amount'].median()
-    log.info(f"[Hình 2] Median Amount – hợp lệ: {median_legit:.2f} USD, "
-             f"gian lận: {median_fraud:.2f} USD  "
+    log.info(f"[Hình 2] Median Amount – hợp lệ: {median_legit:.2f} EUR, "
+             f"gian lận: {median_fraud:.2f} EUR  "
              f"(gian lận {'cao' if median_fraud > median_legit else 'thấp'} hơn)")
+
+    # Thống kê ngoại lai theo quy tắc IQR trên train
+    q1_a, q3_a = train['Amount'].quantile([0.25, 0.75])
+    iqr_a = q3_a - q1_a
+    upper_a = q3_a + 1.5 * iqr_a
+    pct_out_a = (train['Amount'] > upper_a).mean() * 100
+    out_rows = [{'Bien': 'Amount', 'Q1': round(q1_a, 2), 'Q3': round(q3_a, 2),
+                 'IQR': round(iqr_a, 2), 'Nguong_tren_IQR': round(upper_a, 2),
+                 'Ti_le_ngoai_lai_%': round(pct_out_a, 2)}]
+    for col in ['V1', 'V2', 'V14', 'V17']:
+        q1, q3 = train[col].quantile([0.25, 0.75])
+        iqr = q3 - q1
+        pct_o = ((train[col] < q1 - 1.5 * iqr) | (train[col] > q3 + 1.5 * iqr)).mean() * 100
+        out_rows.append({'Bien': col, 'Q1': round(q1, 3), 'Q3': round(q3, 3),
+                         'IQR': round(iqr, 3), 'Nguong_tren_IQR': round(q3 + 1.5 * iqr, 3),
+                         'Ti_le_ngoai_lai_%': round(pct_o, 2)})
+    pd.DataFrame(out_rows).to_csv(os.path.join(TABLES_DIR, 'eda_outliers.csv'), index=False)
+    log.info(f"[Ngoại lai train] Amount > {upper_a:.2f} EUR chiếm {pct_out_a:.2f}% (xử lý bằng log1p + z-score).")
 
     # ── Hình 3: Mật độ giao dịch theo giờ trong ngày ──────────────────────────
     fig, axes = plt.subplots(2, 1, figsize=(12, 6), sharex=True)
@@ -309,30 +339,32 @@ def run_eda(df: pd.DataFrame, train: pd.DataFrame):
     log.info(f"[Hình 4] Top-3 đặc trưng phân biệt: {', '.join(fisher.index[:3].tolist())}  "
              f"(Fisher score: {fisher.values[0]:.2f}, {fisher.values[1]:.2f}, {fisher.values[2]:.2f})")
 
-    # ── Hình 5: Heatmap tương quan V1–V14 ──────────────────────────────────────
-    fig, ax = plt.subplots(figsize=(10, 8))
-    corr_matrix = train[[f'V{i}' for i in range(1, 15)]].corr()
+    # ── Hình 5: Heatmap tương quan Time, V1–V28, Amount ───────────────────────
+    fig, ax = plt.subplots(figsize=(11, 9))
+    corr_cols = ['Time'] + [f'V{i}' for i in range(1, 29)] + ['Amount']
+    corr_matrix = train[corr_cols].corr()
     im = ax.imshow(corr_matrix, cmap='RdBu_r', vmin=-1, vmax=1, aspect='auto')
-    ax.set_xticks(range(14))
-    ax.set_yticks(range(14))
-    ax.set_xticklabels([f'V{i}' for i in range(1, 15)], rotation=45, ha='right', fontsize=8)
-    ax.set_yticklabels([f'V{i}' for i in range(1, 15)], fontsize=8)
-    plt.colorbar(im, ax=ax)
-    ax.set_title('Hình 5: Ma trận tương quan V1–V14 (tập train)\n'
-                 'V1–V28 là thành phần chính PCA → gần như không tương quan', fontsize=10)
+    ax.set_xticks(range(len(corr_cols)))
+    ax.set_yticks(range(len(corr_cols)))
+    ax.set_xticklabels(corr_cols, rotation=60, ha='right', fontsize=7.5)
+    ax.set_yticklabels(corr_cols, fontsize=7.5)
+    plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    ax.set_title('Ma trận tương quan Time, V1–V28 và Amount (tập train)\n'
+                 'V1–V28 trực giao lẫn nhau, nhưng Amount tương quan với V2, V5, V7, V20', fontsize=10.5, fontweight='bold')
     plt.tight_layout()
     p = os.path.join(FIGURES_DIR, 'fig5_correlation_heatmap.png')
     fig.savefig(p, dpi=150, bbox_inches='tight')
     plt.close(fig)
     fig_paths.append(p)
-    off_diag = corr_matrix.values[np.triu_indices(14, k=1)]
-    log.info(f"[Hình 5] |Tương quan| trung bình (ngoài đường chéo V1–V14): "
-             f"{np.abs(off_diag).mean():.4f}  → xác nhận V1–V28 ≈ không tương quan")
+    v_corr = train[[f'V{i}' for i in range(1, 29)]].corr().values
+    off_diag = v_corr[np.triu_indices(28, k=1)]
+    log.info(f"[Hình 5] |Tương quan| trung bình (ngoài đường chéo V1–V28): "
+             f"{np.abs(off_diag).mean():.4f}; corr(V2, Amount)={corr_matrix.loc['V2','Amount']:.4f}")
 
     # ── Thống kê mô tả ──────────────────────────────────────────────────────────
-    desc = df[['Time', 'Amount', 'V1', 'V2', 'V3', 'V4', 'Class']].describe().round(4)
+    desc = df[['Time', 'Amount', 'V1', 'V2', 'V3', 'V14', 'V17', 'Class']].describe().round(4)
     log.info(f"\nThống kê mô tả (trích):\n{desc}")
-    desc.to_csv(os.path.join(TABLES_DIR, 'eda_describe.csv'))
+    desc.to_csv(os.path.join(TABLES_DIR, 'eda_describe.csv'), index_label='Thong_ke')
 
     # Vấn đề dữ liệu được phát hiện
     log.info("\n── Vấn đề dữ liệu được phát hiện ──")
